@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyHunter - Security Report</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #172033;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #142437;
+    color: white;
+    padding: 35px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 36px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 15px;
+}
+
+.stat, section {
+    background: white;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.critical { color: #7f1d1d; }
+.high { color: #dc2626; }
+.medium { color: #b45309; }
+.low { color: #15803d; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background: #142437;
+    color: white;
+}
+
+.badge {
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+details {
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #dce3eb;
+    border-radius: 6px;
+    margin: 10px 0;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #e9eef5;
+    padding: 15px;
+}
+
+.notice {
+    background: #fff7ed;
+    border-left: 4px solid #d97706;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 25px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-left: 3px solid #142437;
+}
+
+.timeline li {
+    position: relative;
+    padding: 0 0 18px 22px;
+}
+
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 4px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #142437;
+}
+
+.timeline .time {
+    font-family: Consolas, monospace;
+    color: #475569;
+    font-size: 13px;
+}
+
+.phase {
+    display: inline-block;
+    background: #e2e8f0;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+.response {
+    border-left: 4px solid #142437;
+    padding: 10px 18px;
+    margin: 15px 0;
+    background: #f8fafc;
+}
+
+.response.sev-critical { border-color: #7f1d1d; }
+.response.sev-high { border-color: #dc2626; }
+.response.sev-medium { border-color: #b45309; }
+
+.response h3 {
+    margin: 0 0 8px;
+    color: #172033;
+}
+
+.response h4 {
+    margin: 10px 0 4px;
+}
+
+.response ul {
+    margin: 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>PYHUNTER</h1>
+    <p>Threat Hunting &amp; Incident Analysis</p>
+    <small>CyberOps | Security Investigation Report</small>
+</header>
+
+<main>
+
+<p>Generated: {{ report.generated_at }}</p>
+
+<div class="notice">
+    Laboratory analysis using synthetic data.
+    Simulated reputation results are not real
+    VirusTotal assessments.
+</div>
+
+<div class="stats">
+
+    <div class="stat">
+        Total Events
+        <strong>{{ report.summary.total_events }}</strong>
+    </div>
+
+    <div class="stat">
+        Total Alerts
+        <strong>{{ report.summary.total_alerts }}</strong>
+    </div>
+
+    <div class="stat critical">
+        Critical
+        <strong>{{ report.summary.critical }}</strong>
+    </div>
+
+    <div class="stat high">
+        High Severity
+        <strong>{{ report.summary.high }}</strong>
+    </div>
+
+    <div class="stat medium">
+        Medium Severity
+        <strong>{{ report.summary.medium }}</strong>
+    </div>
+
+    <div class="stat low">
+        Low Severity
+        <strong>{{ report.summary.low }}</strong>
+    </div>
+
+</div>
+
+<section>
+
+<h2>Detection Summary</h2>
+
+{% for attack, count in report.attack_counts.items() %}
+<p>{{ attack }} : <strong>{{ count }} alert(s)</strong></p>
+{% endfor %}
+
+</section>
+
+<section>
+
+<h2>Security Alerts</h2>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+    <th>Rule</th>
+    <th>Attack</th>
+    <th>Source IP</th>
+    <th>Severity</th>
+    <th>MITRE ATT&amp;CK</th>
+    <th>Kill Chain</th>
+    <th>Timestamp UTC</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for alert in report.alerts %}
+
+<tr>
+    <td>{{ alert.rule_id }}</td>
+    <td>{{ alert.title }}</td>
+    <td>{{ alert.src_ip }}</td>
+    <td class="badge {{ alert.severity }}">
+        {{ alert.severity }}
+    </td>
+    <td>{{ alert.mitre_attack }}</td>
+    <td>{{ alert.kill_chain | default("N/A") }}</td>
+    <td>{{ alert.datetime_utc }}</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Incident Timeline</h2>
+
+<ul class="timeline">
+{% for step in report.timeline %}
+<li>
+    <div class="time">{{ step.start_utc }} &rarr; {{ step.end_utc }} ({{ step.duration_s }} s)</div>
+    <strong>{{ step.title }}</strong> &mdash; {{ step.src_ip }}
+    <span class="phase">{{ step.kill_chain }}</span>
+    <div>{{ step.observation }}</div>
+</li>
+{% endfor %}
+</ul>
+
+</section>
+
+<section>
+
+<h2>Investigation &amp; Evidence</h2>
+
+{% for alert in report.alerts %}
+
+<details>
+
+<summary>
+    {{ alert.rule_id }} -
+    {{ alert.title }} -
+    {{ alert.src_ip }}
+</summary>
+
+<p>{{ alert.description }}</p>
+
+<p>
+    <strong>Evidence:</strong>
+    {{ alert.evidence | length }} event(s)
+</p>
+
+<pre>{{ alert.evidence | tojson(indent=2) }}</pre>
+
+</details>
+
+{% endfor %}
+
+</section>
+
+<section>
+
+<h2>Threat Intelligence</h2>
+
+<p>Mode: <strong>{{ report.cti_mode }}</strong></p>
+
+<div class="table-wrapper">
+
+<table>
+
+<thead>
+<tr>
+    <th>Indicator</th>
+    <th>Status</th>
+    <th>Source</th>
+    <th>Origin</th>
+    <th>Malicious</th>
+    <th>Suspicious</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for alert in report.alerts %}
+{% for ioc in alert.threat_intelligence %}
+
+<tr>
+    <td>{{ ioc.indicator }}</td>
+    <td>{{ ioc.status }}</td>
+    <td>{{ ioc.lookup_source | default("N/A") }}</td>
+    <td>{{ ioc.origin | default("N/A") }}</td>
+    <td>{{ ioc.malicious | default("N/A") }}</td>
+    <td>{{ ioc.suspicious | default("N/A") }}</td>
+</tr>
+
+{% endfor %}
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</section>
+
+<section>
+
+<h2>Incident Response Procedure</h2>
+
+<p>
+    Actions recommandées (démarche NIST : confinement, éradication,
+    récupération). Elles ne sont pas exécutées par PyHunter et doivent
+    être validées par l'analyste après vérification des preuves.
+</p>
+
+{% for item in report.response_plan %}
+
+<div class="response sev-{{ item.severity }}">
+
+<h3>{{ item.rule_id }} - {{ item.title }}
+    <span class="badge {{ item.severity }}">({{ item.severity }})</span></h3>
+
+<p>Source(s) : {{ item.sources | join(", ") }}</p>
+
+<h4>Containment</h4>
+<ul>{% for action in item.containment %}<li>{{ action }}</li>{% endfor %}</ul>
+
+<h4>Eradication</h4>
+<ul>{% for action in item.eradication %}<li>{{ action }}</li>{% endfor %}</ul>
+
+<h4>Recovery</h4>
+<ul>{% for action in item.recovery %}<li>{{ action }}</li>{% endfor %}</ul>
+
+</div>
+
+{% endfor %}
+
+</section>
+
+</main>
+
+<footer>
+    PyHunter - CyberOps Academic Project
+</footer>
+
+</body>
+</html>

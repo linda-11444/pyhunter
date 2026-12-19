@@ -1,0 +1,30 @@
+# Environnement Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Fichiers générés
+cache/
+reports/
+
+# Vraies captures et vrais journaux : ne jamais les publier
+*.pcap
+*.pcapng
+*.evtx
+*.log
+!data/traffic.pcap
+!data/auth.log
+
+# Editeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

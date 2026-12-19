@@ -1,0 +1,12 @@
+{
+    "ip:192.0.2.100": {
+        "indicator": "192.0.2.100",
+        "type": "ip",
+        "status": "success",
+        "origin": "simulation",
+        "malicious": 8,
+        "suspicious": 3,
+        "harmless": 50,
+        "undetected": 9
+    }
+}

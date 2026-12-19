@@ -1,0 +1,96 @@
+# Règles de détection PyHunter
+# Les seuils, fenêtres, sévérités, phases Kill Chain et actions de réponse
+# sont modifiables ici sans changer le code Python.
+
+rules:
+  - id: PS-001
+    title: Port Scan
+    source: pcap
+    detector: port_scan
+    enabled: true
+    threshold: 20
+    time_window: 10
+    severity: high
+    mitre_attack: T1046
+    kill_chain: Reconnaissance
+    response:
+      containment:
+        - Restreindre temporairement l'IP source sur le pare-feu si le scan est confirmé.
+      eradication:
+        - Vérifier les services exposés et fermer les ports inutiles.
+      recovery:
+        - Surveiller de nouvelles tentatives depuis la même source.
+
+  - id: BF-001
+    title: Brute Force SSH
+    source: auth.log
+    detector: brute_force
+    enabled: true
+    threshold: 10
+    time_window: 60
+    severity: high
+    mitre_attack: T1110
+    kill_chain: Exploitation (tentative)
+    response:
+      containment:
+        - Bloquer l'IP source et limiter les tentatives SSH (fail2ban, MaxAuthTries).
+      eradication:
+        - Vérifier les connexions réussies et changer les mots de passe ciblés.
+      recovery:
+        - Imposer l'authentification par clé et surveiller auth.log.
+
+  - id: DNS-001
+    title: Suspicious DNS
+    source: pcap
+    detector: dns_suspicious
+    enabled: true
+    entropy_threshold: 3.5
+    min_length: 18
+    severity: medium
+    mitre_attack: T1071.004
+    kill_chain: Command and Control
+    response:
+      containment:
+        - Vérifier la réputation du domaine et le bloquer seulement si justifié.
+      eradication:
+        - Rechercher un logiciel malveillant sur la machine qui a émis les requêtes.
+      recovery:
+        - Surveiller les requêtes DNS de cette machine.
+
+  - id: BF-002
+    title: Brute Force RDP
+    source: evtx
+    detector: brute_force
+    enabled: true
+    threshold: 10
+    time_window: 60
+    severity: high
+    mitre_attack: T1110
+    kill_chain: Exploitation (tentative)
+    response:
+      containment:
+        - Bloquer l'IP source et activer le verrouillage de compte.
+      eradication:
+        - Vérifier les ouvertures de session réussies (4624) et réinitialiser les comptes ciblés.
+      recovery:
+        - Restreindre RDP (VPN, NLA, MFA) et surveiller les événements 4625.
+
+  - id: BF-003
+    title: Brute Force followed by Successful Login
+    source: [auth.log, evtx]
+    detector: brute_force_success
+    enabled: true
+    threshold: 10
+    time_window: 60
+    success_window: 300
+    severity: critical
+    mitre_attack: T1110 / T1078
+    kill_chain: Exploitation (accès obtenu)
+    response:
+      containment:
+        - Isoler la machine du réseau et désactiver le compte compromis.
+        - Fermer les sessions ouvertes par l'attaquant.
+      eradication:
+        - Changer les mots de passe et rechercher une persistance (clés SSH, comptes créés, tâches planifiées).
+      recovery:
+        - Restaurer la machine si nécessaire, renforcer l'authentification (MFA) et surveiller le compte.

@@ -1,0 +1,23 @@
+project:
+  name: PyHunter
+  version: "1.0"
+  environment: laboratory
+
+input:
+  pcap: data/traffic.pcap
+  auth_log: data/auth.log
+  evtx: data/rdp_events.xml
+
+detection:
+  rules_file: rules/detection_rules.yaml
+
+threat_intelligence:
+  provider: VirusTotal
+  offline_mode: true
+  cache_file: cache/virustotal.json
+  timeout: 10
+  rate_limit_seconds: 15
+
+output:
+  json: reports/report.json
+  html: reports/report.html
